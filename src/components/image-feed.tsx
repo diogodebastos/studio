@@ -37,16 +37,28 @@ export default function ImageFeed() {
 
   useEffect(() => {
     // Initial load
-    loadMoreImages();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // This effect will trigger a new fetch whenever the images array is updated
-  // and we are not currently loading.
-  useEffect(() => {
-    if (!loading && hasMore && images.length > 0) {
+    if (images.length === 0) {
       loadMoreImages();
     }
-  }, [images, loading, hasMore, loadMoreImages]);
+  }, [images.length, loadMoreImages]);
+
+  // This effect will trigger a new fetch whenever the user scrolls to near the end.
+  useEffect(() => {
+    const handleScroll = () => {
+      const lastImageElement = document.querySelector('.snap-y > div:last-child');
+      if (lastImageElement) {
+        const rect = lastImageElement.getBoundingClientRect();
+        // Start loading more when the last image is visible
+        if (rect.top <= window.innerHeight) {
+          loadMoreImages();
+        }
+      }
+    };
+    
+    const scrollContainer = document.querySelector('.snap-y');
+    scrollContainer?.addEventListener('scroll', handleScroll);
+    return () => scrollContainer?.removeEventListener('scroll', handleScroll);
+  }, [loadMoreImages]);
 
 
   return (
