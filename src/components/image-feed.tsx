@@ -35,7 +35,7 @@ export default function ImageFeed() {
     loadMoreImages();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const lastImageElementRef = useCallback(
+  const prefetchTriggerRef = useCallback(
     (node: HTMLDivElement) => {
       if (loading) return;
       if (observer.current) observer.current.disconnect();
@@ -52,9 +52,10 @@ export default function ImageFeed() {
   return (
     <div className="relative h-screen w-screen overflow-y-auto snap-y snap-mandatory">
       {images.map((image, index) => {
-        const isLastImage = images.length === index + 1;
+        // We want to trigger the prefetch when the second to last image is visible
+        const isPrefetchTrigger = images.length > 1 && index === images.length - 2;
         return (
-          <div ref={isLastImage ? lastImageElementRef : null} key={image.imageUrl + index}>
+          <div ref={isPrefetchTrigger ? prefetchTriggerRef : null} key={image.imageUrl + index}>
             <ImageCard image={image} isPriority={index < 2} />
           </div>
         );
