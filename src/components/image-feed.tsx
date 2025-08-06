@@ -59,8 +59,9 @@ export default function ImageFeed() {
         );
       })}
       {loading && (
-        <div className="h-screen w-screen snap-start flex items-center justify-center">
+        <div className="h-screen w-screen snap-start flex flex-col items-center justify-center gap-4">
             <Loader className="h-16 w-16 animate-spin text-primary" />
+            <p className="text-primary text-lg font-semibold">generating your feed...</p>
         </div>
       )}
       {!hasMore && images.length > 0 && (
