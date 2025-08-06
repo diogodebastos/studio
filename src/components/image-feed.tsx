@@ -1,21 +1,26 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { ImageCard } from './image-card';
 import { generateImages } from '@/app/actions';
 import type { GenerateAiImageOutput } from '@/ai/flows/generate-ai-image';
 import { Loader } from 'lucide-react';
 
 const BATCH_SIZE = 3;
+const PREFETCH_THRESHOLD = 1; // Number of images left before we fetch more.
 
 export default function ImageFeed() {
   const [images, setImages] = useState<GenerateAiImageOutput[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const fetching = useRef(false);
 
   const loadMoreImages = useCallback(async () => {
-    if (loading) return;
+    if (fetching.current) return;
+    fetching.current = true;
     setLoading(true);
+
     try {
       const newImages = await generateImages(BATCH_SIZE);
       if (newImages.length > 0) {
@@ -24,41 +29,46 @@ export default function ImageFeed() {
           const filteredNewImages = newImages.filter(img => !existingUrls.has(img.imageUrl));
           return [...prevImages, ...filteredNewImages];
         });
+      } else {
+        setHasMore(false);
       }
-      // We keep hasMore as true to make it infinite
     } catch (error) {
       console.error("Error loading images:", error);
-      // We can decide to stop on error or keep trying. For true infinite, we can let it retry.
-      // For now, let's keep it simple and just log the error. The user can scroll again to trigger a retry.
     } finally {
       setLoading(false);
+      fetching.current = false;
     }
-  }, [loading]);
+  }, []);
 
   useEffect(() => {
     // Initial load
-    if (images.length === 0) {
-      loadMoreImages();
-    }
-  }, [images.length, loadMoreImages]);
+    loadMoreImages();
+  }, [loadMoreImages]);
 
-  // This effect will trigger a new fetch whenever the user scrolls to near the end.
+  useEffect(() => {
+    // Proactively fetch next batch when we have enough images
+    const shouldPrefetch = images.length > 0 && (images.length - currentIndex) <= PREFETCH_THRESHOLD;
+    if (shouldPrefetch && hasMore && !fetching.current) {
+        loadMoreImages();
+    }
+  }, [currentIndex, images.length, hasMore, loadMoreImages]);
+
+
   useEffect(() => {
     const handleScroll = () => {
-      const lastImageElement = document.querySelector('.snap-y > div:last-child');
-      if (lastImageElement) {
-        const rect = lastImageElement.getBoundingClientRect();
-        // Start loading more when the last image is visible
-        if (rect.top <= window.innerHeight) {
-          loadMoreImages();
+        const scrollContainer = document.querySelector('.snap-y');
+        if (!scrollContainer) return;
+
+        const newIndex = Math.round(scrollContainer.scrollTop / window.innerHeight);
+        if (newIndex !== currentIndex) {
+            setCurrentIndex(newIndex);
         }
-      }
     };
-    
+
     const scrollContainer = document.querySelector('.snap-y');
-    scrollContainer?.addEventListener('scroll', handleScroll);
+    scrollContainer?.addEventListener('scroll', handleScroll, { passive: true });
     return () => scrollContainer?.removeEventListener('scroll', handleScroll);
-  }, [loadMoreImages]);
+  }, [currentIndex]);
 
 
   return (
