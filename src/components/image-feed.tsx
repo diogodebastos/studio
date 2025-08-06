@@ -53,7 +53,7 @@ export default function ImageFeed() {
     <div className="relative h-screen w-screen overflow-y-auto snap-y snap-mandatory">
       {images.map((image, index) => {
         // We want to trigger the prefetch when the second to last image is visible
-        const isPrefetchTrigger = images.length > 1 && index === images.length - 2;
+        const isPrefetchTrigger = images.length > 2 && index === images.length - 3;
         return (
           <div ref={isPrefetchTrigger ? prefetchTriggerRef : null} key={image.imageUrl + index}>
             <ImageCard image={image} isPriority={index < 2} />
