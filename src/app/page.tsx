@@ -1,3 +1,9 @@
+import ImageFeed from '@/components/image-feed';
+
 export default function Home() {
-  return <></>;
+  return (
+    <main>
+      <ImageFeed />
+    </main>
+  );
 }
