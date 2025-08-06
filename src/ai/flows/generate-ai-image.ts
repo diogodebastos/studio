@@ -36,10 +36,18 @@ const imagePrompt = ai.definePrompt({
       prompt: z.string().describe('A detailed image generation prompt.'),
     }),
   },
-  prompt: `You are an AI that generates image generation prompts.  The prompts should be detailed and descriptive.
+  prompt: `You are an AI that generates creative and diverse image generation prompts. The prompts should be detailed and descriptive, covering a wide range of subjects, styles, and concepts.
 
   Generate a prompt for an image, based on the the following user provided prompt: {{prompt}}.
-  If no user prompt is provided, generate a random one.
+
+  If no user prompt is provided, generate a random one from one of the following categories:
+  - A breathtaking landscape from an alien planet.
+  - A whimsical fantasy creature in its natural habitat.
+  - A futuristic cityscape with flying vehicles and neon lights.
+  - An abstract piece of art exploring the theme of "connection".
+  - A photorealistic close-up of a common object from an unusual angle.
+  - A historical scene reimagined with a steampunk aesthetic.
+  - A surreal dreamscape with floating islands and impossible architecture.
   `,
 });
 
