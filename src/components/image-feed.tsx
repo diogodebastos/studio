@@ -14,7 +14,7 @@ export default function ImageFeed() {
   const [hasMore, setHasMore] = useState(true);
 
   const loadMoreImages = useCallback(async () => {
-    if (loading || !hasMore) return;
+    if (loading) return;
     setLoading(true);
     try {
       const newImages = await generateImages(BATCH_SIZE);
@@ -24,16 +24,16 @@ export default function ImageFeed() {
           const filteredNewImages = newImages.filter(img => !existingUrls.has(img.imageUrl));
           return [...prevImages, ...filteredNewImages];
         });
-      } else {
-        setHasMore(false);
       }
+      // We keep hasMore as true to make it infinite
     } catch (error) {
       console.error("Error loading images:", error);
-      setHasMore(false); // Stop trying if there's an error
+      // We can decide to stop on error or keep trying. For true infinite, we can let it retry.
+      // For now, let's keep it simple and just log the error. The user can scroll again to trigger a retry.
     } finally {
       setLoading(false);
     }
-  }, [loading, hasMore]);
+  }, [loading]);
 
   useEffect(() => {
     // Initial load
@@ -75,11 +75,6 @@ export default function ImageFeed() {
             <Loader className="h-16 w-16 animate-spin text-primary" />
             <p className="text-primary text-lg font-semibold">generating your feed...</p>
         </div>
-      )}
-      {!hasMore && images.length > 0 && (
-          <div className="h-screen w-screen snap-start flex items-center justify-center">
-            <p className="text-primary text-lg font-semibold">You've reached the end of the scrollverse!</p>
-          </div>
       )}
     </div>
   );
