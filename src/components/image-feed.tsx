@@ -72,25 +72,27 @@ export default function ImageFeed() {
 
 
   return (
-    <div className="relative h-screen w-screen overflow-y-auto snap-y snap-mandatory">
-      {loading && (
-        <div className="absolute top-5 right-5 z-20">
+    <>
+      {loading && images.length > 0 && (
+        <div className="fixed top-5 right-5 z-20">
           <Loader className="h-8 w-8 animate-spin text-primary" />
         </div>
       )}
-      {images.map((image, index) => {
-        return (
-          <div key={image.imageUrl + index}>
-            <ImageCard image={image} isPriority={index < 2} />
+      <div className="relative h-screen w-screen overflow-y-auto snap-y snap-mandatory">
+        {images.map((image, index) => {
+          return (
+            <div key={image.imageUrl + index}>
+              <ImageCard image={image} isPriority={index < 2} />
+            </div>
+          );
+        })}
+        {loading && images.length === 0 && (
+          <div className="h-screen w-screen snap-start flex flex-col items-center justify-center gap-4">
+              <Loader className="h-16 w-16 animate-spin text-primary" />
+              <p className="text-primary text-lg font-semibold">generating your feed...</p>
           </div>
-        );
-      })}
-      {loading && images.length === 0 && (
-        <div className="h-screen w-screen snap-start flex flex-col items-center justify-center gap-4">
-            <Loader className="h-16 w-16 animate-spin text-primary" />
-            <p className="text-primary text-lg font-semibold">generating your feed...</p>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 }
