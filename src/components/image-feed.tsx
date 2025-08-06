@@ -6,7 +6,7 @@ import { generateImages } from '@/app/actions';
 import type { GenerateAiImageOutput } from '@/ai/flows/generate-ai-image';
 import { Loader } from 'lucide-react';
 
-const BATCH_SIZE = 8;
+const BATCH_SIZE = 3;
 
 export default function ImageFeed() {
   const [images, setImages] = useState<GenerateAiImageOutput[]>([]);
