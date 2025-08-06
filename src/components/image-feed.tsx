@@ -17,7 +17,7 @@ export default function ImageFeed() {
   const fetching = useRef(false);
 
   const loadMoreImages = useCallback(async () => {
-    if (fetching.current) return;
+    if (fetching.current || !hasMore) return;
     fetching.current = true;
     setLoading(true);
 
@@ -38,7 +38,7 @@ export default function ImageFeed() {
       setLoading(false);
       fetching.current = false;
     }
-  }, []);
+  }, [hasMore]);
 
   useEffect(() => {
     // Initial load
@@ -46,10 +46,10 @@ export default function ImageFeed() {
   }, [loadMoreImages]);
 
   useEffect(() => {
-    // Proactively fetch next batch when we have enough images
-    const shouldPrefetch = images.length > 0 && (images.length - currentIndex) <= PREFETCH_THRESHOLD;
-    if (shouldPrefetch && hasMore && !fetching.current) {
-        loadMoreImages();
+    // Proactively fetch next batch when we get close to the end.
+    const shouldPrefetch = hasMore && !fetching.current && (images.length - currentIndex) <= PREFETCH_THRESHOLD;
+    if (shouldPrefetch) {
+      loadMoreImages();
     }
   }, [currentIndex, images.length, hasMore, loadMoreImages]);
 
@@ -73,6 +73,11 @@ export default function ImageFeed() {
 
   return (
     <div className="relative h-screen w-screen overflow-y-auto snap-y snap-mandatory">
+      {loading && (
+        <div className="absolute top-5 right-5 z-20">
+          <Loader className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      )}
       {images.map((image, index) => {
         return (
           <div key={image.imageUrl + index}>
@@ -80,7 +85,7 @@ export default function ImageFeed() {
           </div>
         );
       })}
-      {loading && (
+      {loading && images.length === 0 && (
         <div className="h-screen w-screen snap-start flex flex-col items-center justify-center gap-4">
             <Loader className="h-16 w-16 animate-spin text-primary" />
             <p className="text-primary text-lg font-semibold">generating your feed...</p>
