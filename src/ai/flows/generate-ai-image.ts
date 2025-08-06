@@ -36,7 +36,7 @@ const imagePrompt = ai.definePrompt({
       prompt: z.string().describe('A detailed image generation prompt.'),
     }),
   },
-  prompt: `Generate a single, unique, and creative image generation prompt. The prompt should be detailed and imaginative, covering a wide range of subjects, styles, and concepts. Avoid repeating themes. Think outside the box and generate something truly unexpected. Do not use the word jellyfish.`,
+  prompt: `Generate a single, unique, and creative image generation prompt. The prompt should be detailed and imaginative, covering a wide range of subjects, styles, and concepts. Avoid repeating themes. Think outside the box and generate something truly unexpected.`,
 });
 
 const generateAiImageFlow = ai.defineFlow(
