@@ -6,7 +6,7 @@ import { generateImages } from '@/app/actions';
 import type { GenerateAiImageOutput } from '@/ai/flows/generate-ai-image';
 import { Loader } from 'lucide-react';
 
-const BATCH_SIZE = 3;
+const BATCH_SIZE = 5;
 const PREFETCH_THRESHOLD = 2; // Number of images left before we fetch more.
 
 export default function ImageFeed() {
