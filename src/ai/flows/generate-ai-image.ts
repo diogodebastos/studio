@@ -36,7 +36,7 @@ const imagePrompt = ai.definePrompt({
       prompt: z.string().describe('A detailed image generation prompt.'),
     }),
   },
-  prompt: `Generate a single, unique, and creative image generation prompt. The prompt should be detailed and imaginative, covering a wide range of subjects, styles, and concepts. Avoid repeating themes. Think outside the box and generate something truly unexpected. Here are some categories to inspire you, but do not be limited by them: futuristic cityscapes, enchanted forests, abstract emotional concepts, photorealistic portraits of imaginary people, epic space battles, microscopic worlds, whimsical food creations, surreal architecture.`,
+  prompt: `Generate a single, unique, and creative image generation prompt. The prompt should be detailed and imaginative, covering a wide range of subjects, styles, and concepts. Avoid repeating themes. Think outside the box and generate something truly unexpected. Do not use the word jellyfish.`,
 });
 
 const generateAiImageFlow = ai.defineFlow(
